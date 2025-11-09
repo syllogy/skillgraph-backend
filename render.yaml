@@ -1,0 +1,38 @@
+services:
+  # FastAPI Backend
+  - type: web
+    name: skillgraph-api
+    runtime: python
+    plan: free  # or 'starter' for production
+    buildCommand: pip install -r requirements.txt && python init_db.py
+    startCommand: python -m uvicorn skillgraph.api.app:app --host 0.0.0.0 --port 10000 --log-level debug
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: ALLOWED_ORIGINS
+        value: http://localhost:3000,https://skillgraph.live,https://skillgraph-frontend.vercel.app
+      - key: API_KEY_ANTHROPIC
+        sync: false
+      - key: API_SOURCE_ANTHROPIC
+        value: direct
+      - key: API_KEY_TOGETHER
+        sync: false
+      - key: API_SOURCE_TOGETHER
+        value: direct
+      - key: API_KEY_OPENAI
+        sync: false
+      - key: DATABASE_URL
+        sync: false  # Using external Neon PostgreSQL
+      - key: REDIS_URL
+        sync: false  # Using external Redis Cloud
+      - key: SECRET_KEY
+        sync: false
+      - key: API_KEY_SALT
+        sync: false
+      - key: WEB_SEARCH_API
+        value: parallel
+      - key: WEB_SEARCH_API_KEY
+        sync: false
+      - key: SENDGRID_API_KEY
+        sync: false
+    healthCheckPath: /health

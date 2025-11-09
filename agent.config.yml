@@ -1,0 +1,168 @@
+version: "1.0"
+
+# Model Definitions
+models:
+  # Primary model (default for agent.chat())
+  primary:
+    provider: anthropic
+    model: claude-sonnet-4-5-20250929
+    api_source: direct
+    max_tokens: 4096
+    temperature: 0.7
+    supports_caching: true
+
+  # Primary model (most capable) - Complex reasoning
+  alpha:
+    provider: anthropic
+    model: claude-sonnet-4-5-20250929
+    api_source: direct
+    max_tokens: 4096
+    temperature: 0.7
+    supports_caching: true
+
+  # Medium complexity - Reasoning and analysis (Haiku 4.5 - fast)
+  # NOTE: Haiku 4.5 requires 4096 tokens minimum for prompt caching
+  # Current system prompt (~1248 tokens) is below this threshold
+  # Caching will only work when using Sonnet 4.5 (alpha model)
+  beta:
+    provider: anthropic
+    model: claude-haiku-4-5-20251001
+    api_source: direct
+    max_tokens: 4096
+    temperature: 0.7
+    supports_caching: true
+
+  # Simple queries - Fast and cheap (Llama-3-8B-Instruct-Lite from Together)
+  gamma:
+    provider: together
+    model: meta-llama/Meta-Llama-3-8B-Instruct-Lite
+    api_source: direct
+    max_tokens: 2048
+    temperature: 0.6
+    supports_caching: false
+
+  # Utility model (lightweight tasks) - Llama-3-8B for subject/object analysis
+  utility:
+    provider: together
+    model: meta-llama/Meta-Llama-3-8B-Instruct-Lite
+    api_source: direct
+    max_tokens: 2048
+    temperature: 0.5
+    supports_caching: false
+
+# Routing Strategy
+routing:
+  strategy: complexity_based
+
+  # Map complexity to models
+  complexity_mapping:
+    simple: utility
+    medium: beta
+    complex: alpha
+    strategic: alpha
+
+  # Fallback order (if primary model fails)
+  fallbacks:
+    - alpha
+    - beta
+    - utility
+
+# Conversation Management
+conversation:
+  strategies:
+    detailed:
+      summarize_after: 10
+      keep_recent: 9
+    lightweight:
+      summarize_after: null
+      keep_recent: 5
+
+  # Semantic similarity thresholds for skill selection
+  skill_selection:
+    high_confidence: 0.60
+    low_confidence: 0.25
+    semantic_weight: 0.7
+    keyword_weight: 0.3
+
+# Caching
+cache:
+  enabled: true
+  provider: redis
+  redis_url: ${REDIS_URL}
+  ttl: 3600
+  warm_on_init: true
+
+# Database
+database:
+  url: ${DATABASE_URL}
+  pool_size: 10
+  max_overflow: 20
+
+# Observability
+observability:
+  logging:
+    enabled: true
+    level: INFO
+    format: json
+    file: logs/skillgraph.log
+    log_requests: true
+    log_llm_calls: true
+    log_skill_executions: true
+    log_cache_operations: true
+    log_errors: true
+    mask_api_keys: true
+    mask_user_data: false
+
+  metrics:
+    enabled: true
+    provider: prometheus
+    port: 9090
+    path: /metrics
+    track_http: true
+    track_llm: true
+    track_cache: true
+    track_skills: true
+    track_conversations: true
+    track_database: true
+    track_errors: true
+
+  tracing:
+    enabled: false
+    provider: jaeger
+    endpoint: http://localhost:14268
+    sample_rate: 0.1
+    trace_http: true
+    trace_llm: true
+    trace_skills: true
+    trace_database: true
+
+# Rate Limiting
+rate_limiting:
+  enabled: true
+  requests_per_minute: 100
+  requests_per_day: 10000
+  burst: 20
+
+# Content Safety & Moderation
+content_safety:
+  enabled: true  # Enable content moderation guardrails
+
+  # OpenAI Moderation API (free & fast ~200ms)
+  use_openai_moderation: true
+  openai_api_key: ${API_KEY_OPENAI}  # Uses same key as OpenAI provider
+
+  # Fail mode when moderation service is down
+  fail_open: true  # If true, allow content when service fails; if false, block content
+
+  # Optional custom keyword blocklist (in addition to OpenAI moderation)
+  # Leave empty to disable keyword filtering
+  custom_blocklist: []
+    # Example keywords (uncomment to enable):
+    # - "keyword1"
+    # - "keyword2"
+
+  # Apply globally to all skills
+  apply_to_all_skills: true
+
+  # Log safety violations to database
+  log_violations: true
