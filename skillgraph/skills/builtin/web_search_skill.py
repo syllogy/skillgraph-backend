@@ -262,7 +262,15 @@ Search queries:"""
                 search_queries = json.loads(json_str)
 
                 if isinstance(search_queries, list) and len(search_queries) > 0:
-                    queries = [q for q in search_queries if isinstance(q, str)]
+                    # Flatten nested arrays (LLM sometimes returns [["q1", "q2"], ["q3"]])
+                    queries = []
+                    for item in search_queries:
+                        if isinstance(item, str):
+                            queries.append(item)
+                        elif isinstance(item, list):
+                            # Flatten nested list
+                            queries.extend([q for q in item if isinstance(q, str)])
+
                     print(f"[WebSearchSkill] Generated {len(queries)} search queries: {queries}")
                     return queries
         except (json.JSONDecodeError, ValueError) as e:
