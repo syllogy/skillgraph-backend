@@ -2824,10 +2824,10 @@ Be helpful, accurate, and concise. Use skills when appropriate."""
         # Always yield as skill_result for consistency with initial entry
         yield f"data: {json.dumps({
             'type': 'skill_result',
-            'skill_name': skill_name,
-            'render_type': turn_result.get('render_type', skill.render_type),
+            'skillName': skill_name,
+            'renderType': turn_result.get('render_type', skill.render_type),
             'data': turn_result.get('data') or turn_result.get('render', {}),
-            'message_number': 1,
+            'messageNumber': 1,
             'cached': False,
             'timestamp': datetime.utcnow().isoformat()
         })}\n\n"
