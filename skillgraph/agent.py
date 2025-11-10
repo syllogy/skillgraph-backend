@@ -862,10 +862,10 @@ class Agent:
                             # Yield the skill result
                             yield f"data: {json.dumps({
                                 'type': 'skill_result',
-                                'skill_name': skill.name,
-                                'render_type': session_result.get('render_type', skill.render_type),
+                                'skillName': skill.name,
+                                'renderType': session_result.get('render_type', skill.render_type),
                                 'data': session_result.get('data') or session_result.get('render', {}),
-                                'message_number': 1,
+                                'messageNumber': 1,
                                 'cached': False,
                                 'timestamp': datetime.utcnow().isoformat()
                             })}\n\n"
