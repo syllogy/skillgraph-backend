@@ -27,7 +27,7 @@ numpy==2.2.2
 pyyaml==6.0.2
 python-dotenv==1.0.1
 pytz==2025.2  # For timezone support
-aiohttp==3.11.11  # For HTTP requests (API calls, web search)
+aiohttp==3.12.14  # For HTTP requests (API calls, web search)
 aiofiles==24.1.0  # For async file operations
 
 # Authentication & Email
