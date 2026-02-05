@@ -33,7 +33,7 @@ aiofiles==24.1.0  # For async file operations
 # Authentication & Email
 PyJWT==2.8.0
 sendgrid==6.11.0
-python-multipart==0.0.9  # For form data and file uploads
+python-multipart==0.0.22  # For form data and file uploads
 email-validator==2.1.1  # For Pydantic EmailStr validation
 
 # Observability
